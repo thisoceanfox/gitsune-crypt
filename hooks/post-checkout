@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+. "$(dirname "$0")/lib/git-crypt-guard.sh"
+if ! is_unlocked; then
+  echo "Notice: repo is locked; unlock before editing encrypted files." >&2
+fi

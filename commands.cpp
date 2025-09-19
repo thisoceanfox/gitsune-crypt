@@ -963,6 +963,16 @@ int init (int argc, const char** argv)
 
 	int		argi = parse_options(options, argc, argv);
 
+	{
+		std::vector<std::string> rg_check_command;
+		rg_check_command.push_back("rg");
+		rg_check_command.push_back("--version");
+		std::stringstream rg_output;
+		if (exit_status(exec_command(rg_check_command, rg_output)) != 0) {
+			throw Error("ripgrep (rg) is required. Install: https://github.com/BurntSushi/ripgrep");
+		}
+	}
+
 	if (!key_name && argc - argi == 1) {
 		std::clog << "Warning: 'git-crypt init' with a key file is deprecated as of git-crypt 0.4" << std::endl;
 		std::clog << "and will be removed in a future release. Please get in the habit of using" << std::endl;
@@ -1102,6 +1112,16 @@ int unlock (int argc, const char** argv)
 		return 1;
 	}
 
+	const std::string repo_state_path(get_repo_state_path());
+	mkdir_parent(repo_state_path); // Ensure .git-crypt directory exists.
+
+	const std::string unlocked_marker_path(repo_state_path + "/.unlocked");
+	std::ofstream unlocked_marker(unlocked_marker_path.c_str());
+	if (!unlocked_marker) {
+		throw Error("failed to create unlock marker file");
+	}
+	unlocked_marker.close();
+
 	return 0;
 }
 
@@ -1196,6 +1216,9 @@ int lock (int argc, const char** argv)
 		std::clog << "git-crypt has been locked up but existing decrypted files have not been encrypted" << std::endl;
 		return 1;
 	}
+
+	const std::string unlocked_marker_path(get_repo_state_path() + "/.unlocked");
+	remove_file(unlocked_marker_path);
 
 	return 0;
 }

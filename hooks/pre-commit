@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+. "$(dirname "$0")/lib/git-crypt-guard.sh"
+require_unlocked
+if has_encrypted_files_staged && ! is_unlocked; then
+  echo "Blocked: encrypted files staged while repo locked." >&2
+  exit 1
+fi
